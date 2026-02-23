@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#b91c2f">
+<title>Marriage Point Calculator</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c14;--bg2:#13131e;--bg3:#1c1c2e;--bg4:#252540;--bg5:#2e2e4a;
+  --brd:rgba(255,255,255,0.05);--brd2:rgba(255,255,255,0.10);--brd3:rgba(255,255,255,0.18);
+  --t1:#ededf5;--t2:#9090aa;--t3:#5a5a74;
+  --red:#e8364e;--red-soft:#ff6b7f;--red-d:rgba(232,54,78,0.12);--red-d2:rgba(232,54,78,0.25);
+  --grn:#1dd97f;--grn-d:rgba(29,217,127,0.12);
+  --gold:#f5c842;--gold-d:rgba(245,200,66,0.10);--gold-d2:rgba(245,200,66,0.20);
+  --blue:#4c8dff;--blue-d:rgba(76,141,255,0.12);
+  --r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:22px;
+  --shadow:0 2px 12px rgba(0,0,0,0.3);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+
+.app{max-width:520px;margin:0 auto;padding:0 14px 100px}
+
+/* Header */
+.app-hdr{background:linear-gradient(135deg,#b91c2f 0%,#d4263a 50%,#e8364e 100%);margin:-0px -14px 16px;padding:22px 20px 18px;text-align:center;position:relative;overflow:hidden}
+.app-hdr::before{content:'';position:absolute;top:-40px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,0.06);border-radius:50%}
+.app-hdr::after{content:'';position:absolute;bottom:-50px;left:-20px;width:100px;height:100px;background:rgba(255,255,255,0.04);border-radius:50%}
+.app-hdr h1{font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.3px;position:relative;z-index:1}
+.app-hdr .sub{font-size:11px;color:rgba(255,255,255,0.6);margin-top:3px;position:relative;z-index:1}
+.app-hdr .card-icons{position:absolute;top:12px;right:16px;font-size:18px;opacity:0.15;z-index:0}
+
+/* Screens */
+.screen{display:none;animation:fadeIn 0.25s ease}.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-t{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:1.8px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-t .icon{font-size:14px}
+
+/* Inputs */
+input[type=text],input[type=number],select{
+  background:var(--bg4);border:1px solid var(--brd2);border-radius:var(--r-sm);
+  padding:11px 13px;color:var(--t1);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;
+  outline:none;transition:all 0.2s;width:100%;
+}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-d)}
+input::placeholder{color:var(--t3)}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239090aa'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+select option{background:#1c1c2e;color:var(--t1)}
+
+/* Player input rows */
+.pl-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;animation:slideIn 0.2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.pl-row input{flex:1}
+.pl-row .num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--t3);width:20px;text-align:center}
+.btn-rm{width:32px;height:32px;border-radius:var(--r-sm);border:none;background:var(--red-d);color:var(--red-soft);font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.btn-rm:hover{background:var(--red-d2)}
+.btn-add{width:100%;padding:12px;border:2px dashed var(--brd2);border-radius:var(--r-sm);background:transparent;color:var(--t3);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.25s;margin-top:4px}
+.btn-add:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-d)}
+
+/* Buttons */
+.btn-p{width:100%;padding:16px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#b91c2f,#e8364e);color:#fff;font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:0.3px;transition:all 0.25s;box-shadow:0 4px 16px rgba(185,28,47,0.3)}
+.btn-p:hover{box-shadow:0 6px 24px rgba(185,28,47,0.4);transform:translateY(-1px)}
+.btn-p:active{transform:translateY(0)}
+.btn-s{padding:12px 18px;border-radius:var(--r-md);border:1px solid var(--brd2);background:var(--bg3);color:var(--t2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-s:hover{border-color:var(--t3);color:var(--t1);background:var(--bg4)}
+.btn-d{padding:12px 18px;border-radius:var(--r-md);border:1px solid rgba(232,54,78,0.2);background:var(--red-d);color:var(--red-soft);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-d:hover{background:var(--red-d2)}
+.btn-calc{width:100%;padding:16px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,#b91c2f,#e8364e);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 16px rgba(185,28,47,0.3);margin-top:12px}
+.btn-calc:hover{box-shadow:0 6px 24px rgba(185,28,47,0.4)}
+
+/* Settings */
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--brd)}
+.setting-row:last-child{border-bottom:none}
+.setting-info{flex:1;padding-right:12px}
+.setting-label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.setting-label .si{font-size:15px}
+.setting-desc{font-size:11px;color:var(--t3);margin-top:2px;line-height:1.4}
+.setting-val input[type=number]{width:60px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;padding:8px}
+
+/* Toggle */
+.toggle{position:relative;width:46px;height:26px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .sl{position:absolute;inset:0;background:var(--bg5);border-radius:13px;transition:0.3s;border:1px solid var(--brd2)}
+.toggle .sl::before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:var(--t3);left:2px;top:2px;transition:0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle input:checked+.sl{background:var(--red-d2);border-color:var(--red)}
+.toggle input:checked+.sl::before{transform:translateX(20px);background:var(--red)}
+
+/* Round header */
+.round-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.round-badge{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--gold);background:var(--gold-d2);padding:6px 14px;border-radius:50px;letter-spacing:1.2px}
+.round-sub{font-size:11px;color:var(--t3);margin-bottom:12px}
+.r-actions{display:flex;gap:6px}
+.btn-i{width:38px;height:38px;border-radius:50%;border:1px solid var(--brd2);background:var(--bg3);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.btn-i:hover{border-color:var(--t3);color:var(--t1);background:var(--bg4)}
+.btn-i.rec{background:var(--red-d2);border-color:var(--red);color:var(--red);animation:pulse 1.5s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,54,78,0.35)}70%{box-shadow:0 0 0 8px rgba(232,54,78,0)}100%{box-shadow:0 0 0 0 rgba(232,54,78,0)}}
+
+/* Voice */
+.voice-bar{display:none;align-items:center;gap:8px;padding:10px 14px;background:var(--red-d);border:1px solid rgba(232,54,78,0.15);border-radius:var(--r-sm);margin-bottom:8px;font-size:12px;color:var(--red-soft);font-weight:500}
+.voice-bar.on{display:flex}
+.voice-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.voice-tx{display:none;padding:8px 14px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r-sm);margin-bottom:8px;font-size:12px;color:var(--t2);font-style:italic}
+.voice-tx.on{display:block}
+
+/* Winner select */
+.winner-section{background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--r-md);padding:12px 14px;margin-bottom:12px}
+.winner-section label{font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px}
+
+/* Player round cards */
+.prr{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r-md);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;transition:all 0.25s}
+.prr.is-w{border-color:var(--gold);background:rgba(245,200,66,0.04);box-shadow:0 0 0 1px var(--gold-d2)}
+.prr .pn{font-size:14px;font-weight:700;min-width:65px;letter-spacing:-0.2px}
+.prr .sw{font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--grn);color:var(--grn);background:transparent;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;transition:all 0.2s;letter-spacing:0.3px}
+.prr .sw:hover,.prr .sw.on{background:var(--grn-d);box-shadow:0 0 0 2px rgba(29,217,127,0.1)}
+.prr .mi{width:52px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:17px;padding:7px 4px;border-radius:var(--r-sm)}
+.prr select{width:88px;font-size:12px;padding:7px 26px 7px 8px}
+.prr .dc{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2);font-weight:600}
+.prr .dc input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer}
+
+/* Total maal bar */
+.tm{text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--t2);margin:10px 0;padding:10px;background:var(--bg4);border-radius:var(--r-sm);border:1px solid var(--brd)}
+.tm span{color:var(--gold);font-weight:800;font-size:16px}
+
+/* Extras section */
+.extras{padding:12px 14px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r-md)}
+.extras .erow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.extras .erow label{font-size:12px;color:var(--t2);font-weight:600;min-width:80px}
+.extras .erow select{flex:1}
+.better-toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2);font-weight:600;padding-top:4px;border-top:1px solid var(--brd)}
+
+/* Scoreboard */
+.sb{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r-sm);border:1px solid var(--brd)}
+.sb table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;min-width:320px}
+.sb th{background:var(--bg4);color:var(--t2);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;padding:10px 6px;text-align:center;border-bottom:2px solid var(--brd2)}
+.sb th:first-child{text-align:left;padding-left:10px;width:32px}
+.sb td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--brd);font-weight:600;font-size:13px;transition:background 0.2s}
+.sb tr:hover td{background:rgba(255,255,255,0.02)}
+.sb td:first-child{text-align:left;padding-left:10px;color:var(--t3);font-size:11px;font-weight:700}
+.sb .pos{color:var(--grn)}.sb .neg{color:var(--red-soft)}.sb .zer{color:var(--t3)}
+.sb .crown{position:relative}
+.sb .crown::after{content:'♛';font-size:8px;color:var(--gold);margin-left:2px;vertical-align:super}
+.sb .tot td{border-top:2px solid var(--gold);font-weight:800;font-size:14px;background:rgba(245,200,66,0.03)}
+.sb .mon td{border-bottom:none;font-size:11px;color:var(--t2);font-weight:600}
+
+/* Standings */
+.st-row{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r-md);padding:10px 14px;margin-bottom:6px;transition:all 0.2s}
+.st-row:hover{background:var(--bg4);border-color:var(--brd2)}
+.st-rk{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:var(--t3);width:22px;text-align:center}
+.st-rk.f{color:var(--gold);font-size:16px}
+.st-nm{flex:1;font-size:14px;font-weight:600}
+.st-pt{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700}
+.st-mn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;min-width:55px;text-align:right}
+
+/* Footer buttons */
+.footer{display:flex;gap:8px;margin-top:14px}.footer>*{flex:1}
+
+/* Results */
+.res-sum{text-align:center;padding:24px 0}
+.res-sum .wl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:3px;font-weight:700}
+.res-sum .wn{font-size:30px;font-weight:900;color:var(--gold);margin-top:4px;text-shadow:0 2px 12px rgba(245,200,66,0.2)}
+.res-sum .wp{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--grn);margin-top:6px}
+
+/* Point Chart Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--brd2);border-radius:var(--r-xl);padding:20px;max-width:420px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal h3{font-size:16px;font-weight:800;color:var(--gold);margin-bottom:12px;text-align:center}
+.modal table{width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace}
+.modal th{background:var(--bg4);color:var(--t2);padding:8px;text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:0.5px}
+.modal td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--brd);color:var(--t1);font-weight:600}
+.modal td:first-child{text-align:left;color:var(--t2);font-weight:500;font-family:'Outfit',sans-serif;font-size:12px}
+.modal .close-btn{display:block;margin:14px auto 0;padding:10px 30px;border:none;background:var(--bg4);color:var(--t2);border-radius:var(--r-sm);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.modal .close-btn:hover{background:var(--bg5);color:var(--t1)}
+
+.chart-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--r-sm);border:1px solid var(--red);background:var(--red-d);color:var(--red-soft);font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:12px}
+.chart-btn:hover{background:var(--red-d2)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg3);border:1px solid var(--brd3);border-radius:var(--r-md);padding:12px 22px;font-size:13px;font-weight:500;color:var(--t1);z-index:1000;transition:transform 0.3s ease;box-shadow:var(--shadow-lg);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Info box */
+.info-box{background:var(--bg4);border:1px solid var(--brd);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--t3);line-height:1.6}
+.info-box b{color:var(--t2)}
+
+@media(max-width:400px){
+  .prr .pn{min-width:50px;font-size:12px}
+  .prr .mi{width:45px;font-size:15px}
+  .prr select{width:76px;font-size:11px}
+  .app-hdr h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="app-hdr">
+  <div class="card-icons">&#9824; &#9829; &#9830; &#9827;</div>
+  <h1>Marriage Point Calculator</h1>
+  <div class="sub">Maal-based scoring with voice input</div>
+</header>
+
+<!-- SETUP -->
+<div class="screen active" id="scrSetup">
+<div class="card">
+  <div class="card-t"><span class="icon">&#9827;</span> Players</div>
+  <div id="plInputs"></div>
+  <button class="btn-add" onclick="addPl()">+ Add Player</button>
+</div>
+<div class="card">
+  <div class="card-t"><span class="icon">&#9881;</span> Game Settings</div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#36;</span> Point Rate</div><div class="setting-desc">Dollar value per point</div></div><div class="setting-val"><input type="number" id="sRate" value="0.5" min="0.01" step="0.05"></div></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#128481;</span> Murder</div><div class="setting-desc">Unseen player's maal will not be counted</div></div><label class="toggle"><input type="checkbox" id="sMurder" checked><span class="sl"></span></label></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#128274;</span> Kidnap</div><div class="setting-desc">Winner takes unseen player's maal. Unseen pays for their maal too.</div></div><label class="toggle"><input type="checkbox" id="sKidnap"><span class="sl"></span></label></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#128065;</span> Seen Game Point</div><div class="setting-desc">Points winner gets from each seen player</div></div><div class="setting-val"><input type="number" id="sSeenPt" value="3" min="1"></div></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#128586;</span> Unseen Game Point</div><div class="setting-desc">Points winner gets from each unseen player</div></div><div class="setting-val"><input type="number" id="sUnseenPt" value="10" min="1"></div></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#127183;</span> Dublee Bonus</div><div class="setting-desc">Extra bonus for winning with dublee (4+ players)</div></div><div class="setting-val"><input type="number" id="sDublee" value="5" min="0"></div></div>
+  <div class="setting-row"><div class="setting-info"><div class="setting-label"><span class="si">&#9888;</span> Foul Point</div><div class="setting-desc">Penalty for dealing foul</div></div><div class="setting-val"><input type="number" id="sFoul" value="15" min="0"></div></div>
+</div>
+<button class="btn-p" onclick="startGame()">Save and Start &#10095;</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="scrGame">
+<div class="card">
+  <div class="round-hdr">
+    <span class="round-badge" id="rBdg">ROUND 1</span>
+    <div class="r-actions">
+      <button class="btn-i" id="micBtn" onclick="toggleVoice()" title="Voice Input"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+      <button class="btn-i" id="sndBtn" onclick="toggleMute()" title="Sound"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+    </div>
+  </div>
+  <div class="round-sub">Input only Maal Points. Select winner and player statuses.</div>
+
+  <div class="voice-bar" id="vBar"><span class="dot"></span><span id="vTxt">Listening... say "[name] [maal]" or "[name] winner"</span></div>
+  <div class="voice-tx" id="vTx"></div>
+
+  <button class="chart-btn" onclick="showChart()">&#10067; Point Chart</button>
+
+  <div class="winner-section">
+    <label>&#9813; Winner</label>
+    <select id="winSel" onchange="onWinChg()"><option value="">-- Select Winner --</option></select>
+  </div>
+
+  <div id="rndPl"></div>
+  <div class="tm" id="tMaal">Total Maal: <span>0</span></div>
+
+  <div class="extras">
+    <div class="erow"><label>Dealing Foul</label><select id="foulSel"><option value="">None</option></select></div>
+    <div class="better-toggle"><label class="toggle"><input type="checkbox" id="betterChk"><span class="sl"></span></label> Better (x2 points)</div>
+  </div>
+
+  <button class="btn-calc" onclick="calc()">Calculate with Total Maal of <span id="calcLbl">0</span> &#10095;</button>
+</div>
+
+<div class="card"><div class="card-t"><span class="icon">&#128202;</span> Scoreboard</div><div class="sb" id="sb"></div></div>
+<div class="card"><div class="card-t"><span class="icon">&#127942;</span> Standings</div><div id="stand"></div></div>
+<div class="footer"><button class="btn-s" onclick="undo()">&#8634; Undo</button><button class="btn-d" onclick="endGame()">End Game</button></div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="scrRes">
+<div class="card"><div class="res-sum" id="resSm"></div></div>
+<div class="card"><div class="card-t"><span class="icon">&#128202;</span> Final Scoreboard</div><div class="sb" id="resSb"></div></div>
+<div class="card"><div class="card-t"><span class="icon">&#127942;</span> Final Standings</div><div id="resSt"></div></div>
+<button class="btn-p" onclick="newGame()" style="margin-top:14px">New Game</button>
+</div>
+</div>
+
+<!-- Point Chart Modal -->
+<div class="modal-overlay" id="chartModal" onclick="if(event.target===this)closeChart()">
+<div class="modal">
+<h3>&#127183; Maal Point Chart</h3>
+<table>
+<thead><tr><th>Card Type</th><th>Single</th><th>Double</th><th>Triple</th></tr></thead>
+<tbody>
+<tr><td>Tiplu</td><td>3</td><td>7</td><td>-</td></tr>
+<tr><td>Poplu / Jhiplu</td><td>2</td><td>5</td><td>10</td></tr>
+<tr><td>Marriage (Jhiplu+Tiplu+Poplu)</td><td>10</td><td>30</td><td>-</td></tr>
+<tr><td>Ordinary Joker</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+<br>
+<table>
+<thead><tr><th>Tunnela Type</th><th>Single</th><th>Double</th><th>Triple</th></tr></thead>
+<tbody>
+<tr><td>Ordinary Card Tunnela</td><td>5</td><td>15</td><td>25</td></tr>
+<tr><td>Ordinary Joker Tunnela</td><td>10</td><td>20</td><td>30</td></tr>
+<tr><td>Poplu/Jhiplu Tunnela</td><td>15</td><td>35</td><td>-</td></tr>
+</tbody>
+</table>
+<br>
+<table>
+<thead><tr><th>Game Score</th><th>Points</th></tr></thead>
+<tbody>
+<tr><td>Seen player pays winner</td><td>3 (default)</td></tr>
+<tr><td>Unseen player pays winner</td><td>10 (default)</td></tr>
+<tr><td>Dublee bonus (4+ players)</td><td>5 (default)</td></tr>
+<tr><td>Foul penalty</td><td>15 (default)</td></tr>
+</tbody>
+</table>
+<div style="margin-top:12px;font-size:11px;color:var(--t3);line-height:1.5">
+<b style="color:var(--t2)">Formula:</b> For each non-winner: score = n x maal - gameScore - totalMaal.<br>
+Winner score = negative sum of all other scores.<br>
+<b style="color:var(--t2)">Murder:</b> Unseen player's maal = 0.<br>
+<b style="color:var(--t2)">Kidnap:</b> Unseen player's maal goes to winner.
+</div>
+<button class="close-btn" onclick="closeChart()">Close</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let G={players:[],rate:0.5,murder:true,kidnap:false,seenPt:3,unseenPt:10,dubleePt:5,foulPt:15,rounds:[],rn:1,muted:false,listening:false,recog:null};
+
+function init(){const c=document.getElementById('plInputs');for(let i=1;i<=4;i++){const d=document.createElement('div');d.className='pl-row';d.innerHTML='<span class="num">'+i+'</span><input type="text" placeholder="Player '+i+'" maxlength="20"><button class="btn-rm" onclick="rmPl(this)">&times;</button>';c.appendChild(d)}}
+init();
+
+function addPl(){const c=document.getElementById('plInputs');if(c.children.length>=5){toast('Max 5 players');return}const n=c.children.length+1;const d=document.createElement('div');d.className='pl-row';d.innerHTML='<span class="num">'+n+'</span><input type="text" placeholder="Player '+n+'" maxlength="20"><button class="btn-rm" onclick="rmPl(this)">&times;</button>';c.appendChild(d)}
+function rmPl(b){const c=document.getElementById('plInputs');if(c.children.length<=2){toast('Need at least 2');return}b.parentElement.remove();[...c.children].forEach((r,i)=>{r.querySelector('.num').textContent=i+1})}
+
+function showChart(){document.getElementById('chartModal').classList.add('on')}
+function closeChart(){document.getElementById('chartModal').classList.remove('on')}
+
+function startGame(){
+const ins=document.querySelectorAll('#plInputs input');G.players=[];ins.forEach(i=>{const v=i.value.trim();if(v)G.players.push(v)});
+if(G.players.length<2){toast('Enter at least 2 names');return}
+if(new Set(G.players.map(p=>p.toLowerCase())).size!==G.players.length){toast('Names must be unique');return}
+G.rate=parseFloat(document.getElementById('sRate').value)||0.5;
+G.murder=document.getElementById('sMurder').checked;G.kidnap=document.getElementById('sKidnap').checked;
+G.seenPt=parseInt(document.getElementById('sSeenPt').value)||3;G.unseenPt=parseInt(document.getElementById('sUnseenPt').value)||10;
+G.dubleePt=parseInt(document.getElementById('sDublee').value)||5;G.foulPt=parseInt(document.getElementById('sFoul').value)||15;
+G.rounds=[];G.rn=1;show('scrGame');buildRnd();updBoard();updStand();
+announce('Game started with '+G.players.length+' players. Round 1.');
+}
+
+function buildRnd(){
+document.getElementById('rBdg').textContent='ROUND '+G.rn;
+const ws=document.getElementById('winSel');ws.innerHTML='<option value="">-- Select Winner --</option>';
+const fs=document.getElementById('foulSel');fs.innerHTML='<option value="">None</option>';
+G.players.forEach(p=>{ws.innerHTML+='<option value="'+p+'">'+p+'</option>';fs.innerHTML+='<option value="'+p+'">'+p+'</option>'});
+const c=document.getElementById('rndPl');c.innerHTML='';
+const showDub=G.players.length>=4;
+G.players.forEach((p,i)=>{
+let h='<div class="prr" id="prr_'+i+'"><span class="pn">'+p+'</span>';
+h+='<button class="sw" onclick="setW(\''+p+'\','+i+')">Winner</button>';
+h+='<input type="number" class="mi" id="m_'+i+'" placeholder="0" min="0" inputmode="numeric" oninput="updMaal()">';
+h+='<select id="st_'+i+'"><option value="unseen">Unseen</option><option value="seen">Seen</option></select>';
+if(showDub)h+='<label class="dc"><input type="checkbox" id="d_'+i+'"> Dub</label>';
+h+='</div>';c.insertAdjacentHTML('beforeend',h)});
+document.getElementById('betterChk').checked=false;updMaal();
+}
+
+function setW(name){document.getElementById('winSel').value=name;onWinChg()}
+function onWinChg(){const w=document.getElementById('winSel').value;G.players.forEach((p,i)=>{const r=document.getElementById('prr_'+i),b=r.querySelector('.sw');if(p===w){r.classList.add('is-w');b.classList.add('on')}else{r.classList.remove('is-w');b.classList.remove('on')}})}
+
+function updMaal(){let t=0;G.players.forEach((_,i)=>{t+=parseInt(document.getElementById('m_'+i).value)||0});document.getElementById('tMaal').innerHTML='Total Maal: <span>'+t+'</span>';document.getElementById('calcLbl').textContent=t}
+
+function calc(){
+const winner=document.getElementById('winSel').value;
+if(!winner){toast('Select a winner');return}
+const n=G.players.length;const isBetter=document.getElementById('betterChk').checked;const foulPlayer=document.getElementById('foulSel').value;
+const pd=[];
+G.players.forEach((p,i)=>{
+let maal=parseInt(document.getElementById('m_'+i).value)||0;const status=document.getElementById('st_'+i).value;
+const dubEl=document.getElementById('d_'+i);const dublee=dubEl?dubEl.checked:false;const isWinner=p===winner;
+let gameScore=0;if(!isWinner){gameScore=status==='seen'?G.seenPt:G.unseenPt}
+const origMaal=maal;
+if(!isWinner&&status==='unseen'&&G.murder&&!G.kidnap){maal=0}
+pd.push({name:p,maal,status,dublee,isWinner,gameScore,origMaal})});
+if(G.kidnap){const wd=pd.find(d=>d.isWinner);pd.forEach(d=>{if(!d.isWinner&&d.status==='unseen'){wd.maal+=d.origMaal}})}
+let P=0;pd.forEach(d=>{P+=d.maal});
+const scores={};let nonWinSum=0;
+pd.forEach(d=>{if(!d.isWinner){let pts=n*d.maal-d.gameScore-P;scores[d.name]=pts;nonWinSum+=pts}});
+const wd=pd.find(d=>d.isWinner);let wPts=-1*nonWinSum;
+scores[winner]=wPts;
+if(wd.dublee){const bonus=G.dubleePt*(n-1);G.players.forEach(p=>{if(p===winner)scores[p]+=bonus;else scores[p]-=G.dubleePt})}
+pd.forEach(d=>{if(!d.isWinner&&d.dublee){G.players.forEach(p=>{if(p===d.name)scores[p]-=G.dubleePt*(n-1);else scores[p]+=G.dubleePt})}});
+if(foulPlayer){const fc=G.foulPt*(n-1);scores[foulPlayer]-=fc;G.players.forEach(p=>{if(p!==foulPlayer)scores[p]+=G.foulPt})}
+if(isBetter){G.players.forEach(p=>{scores[p]*=2})}
+G.rounds.push({scores,winner,pd:pd.map(d=>({...d})),foul:foulPlayer,better:isBetter});
+let ann='Round '+G.rn+' complete. '+winner+' wins. ';
+G.players.forEach(p=>{const s=scores[p];ann+=p+' '+(s>=0?'plus '+s:'minus '+Math.abs(s))+'. '});
+const totals=getTotals();let leader=G.players[0];G.players.forEach(p=>{if(totals[p]>totals[leader])leader=p});
+ann+='Leader: '+leader+' with '+totals[leader]+'.';
+G.rn++;buildRnd();updBoard();updStand();announce(ann);toast('Round '+(G.rn-1)+' recorded');
+}
+
+function getTotals(){const t={};G.players.forEach(p=>t[p]=0);G.rounds.forEach(r=>{G.players.forEach(p=>{t[p]+=(r.scores[p]||0)})});return t}
+
+function updBoard(){
+const c=document.getElementById('sb');
+if(!G.rounds.length){c.innerHTML='<div style="text-align:center;padding:20px;color:var(--t3);font-size:12px">No rounds played yet</div>';return}
+let h='<table><thead><tr><th>#</th>';G.players.forEach(p=>h+='<th>'+p+'</th>');h+='</tr></thead><tbody>';
+G.rounds.forEach((r,idx)=>{let mx=-Infinity;G.players.forEach(p=>{if(r.scores[p]>mx)mx=r.scores[p]});
+h+='<tr><td>'+(idx+1)+(r.better?' &#215;2':'')+'</td>';
+G.players.forEach(p=>{const v=r.scores[p]||0;let cl=v>0?'pos':v<0?'neg':'zer';if(v===mx&&v>0)cl+=' crown';h+='<td class="'+cl+'">'+v+'</td>'});h+='</tr>'});
+const t=getTotals();
+h+='<tr class="tot"><td>TOT</td>';G.players.forEach(p=>{const v=t[p];h+='<td class="'+(v>0?'pos':v<0?'neg':'zer')+'">'+v+'</td>'});h+='</tr>';
+h+='<tr class="mon"><td>$'+G.rate+'/pt</td>';G.players.forEach(p=>{const m=t[p]*G.rate;h+='<td class="'+(m>0?'pos':m<0?'neg':'zer')+'">'+(m>=0?'$'+m.toFixed(1):'-$'+Math.abs(m).toFixed(1))+'</td>'});
+h+='</tr></tbody></table>';c.innerHTML=h;
+}
+
+function updStand(){
+const c=document.getElementById('stand');const t=getTotals();const s=[...G.players].sort((a,b)=>t[b]-t[a]);
+let h='';s.forEach((p,i)=>{const pts=t[p];const m=pts*G.rate;const mf=m>=0?'$'+m.toFixed(1):'-$'+Math.abs(m).toFixed(1);
+h+='<div class="st-row"><span class="st-rk '+(i===0&&G.rounds.length?'f':'')+'">'+(i===0&&G.rounds.length?'&#9813;':i+1)+'</span><span class="st-nm">'+p+'</span><span class="st-pt" style="color:'+(pts>0?'var(--grn)':pts<0?'var(--red-soft)':'var(--t3)')+'">'+pts+'</span><span class="st-mn" style="color:'+(m>0?'var(--grn)':m<0?'var(--red-soft)':'var(--t3)')+'">'+mf+'</span></div>'});
+c.innerHTML=h;
+}
+
+function undo(){if(!G.rounds.length){toast('Nothing to undo');return}G.rounds.pop();G.rn--;buildRnd();updBoard();updStand();announce('Undone. Round '+G.rn);toast('Undone')}
+
+function endGame(){
+if(!G.rounds.length){toast('No rounds');return}if(!confirm('End game after '+G.rounds.length+' rounds?'))return;
+show('scrRes');const t=getTotals();const s=[...G.players].sort((a,b)=>t[b]-t[a]);
+const w=s[0],wp=t[w],wm=wp*G.rate;
+document.getElementById('resSm').innerHTML='<div class="wl">Winner</div><div class="wn">'+w+'</div><div class="wp">+'+wp+' pts ($'+wm.toFixed(2)+')</div>';
+document.getElementById('resSb').innerHTML=document.getElementById('sb').innerHTML;
+let sh='';s.forEach((p,i)=>{const pts=t[p];const m=pts*G.rate;const mf=m>=0?'$'+m.toFixed(2):'-$'+Math.abs(m).toFixed(2);
+sh+='<div class="st-row"><span class="st-rk '+(i===0?'f':'')+'">'+(i===0?'&#9813;':i+1)+'</span><span class="st-nm">'+p+'</span><span class="st-pt" style="color:'+(pts>0?'var(--grn)':pts<0?'var(--red-soft)':'var(--t3)')+'">'+pts+'</span><span class="st-mn" style="color:'+(m>0?'var(--grn)':m<0?'var(--red-soft)':'var(--t3)')+'">'+mf+'</span></div>'});
+document.getElementById('resSt').innerHTML=sh;
+announce('Game over! '+w+' wins with '+wp+' points, earning $'+wm.toFixed(2));stopVoice();
+}
+
+function newGame(){show('scrSetup')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+
+function announce(t){if(G.muted||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;window.speechSynthesis.speak(u)}
+function toggleMute(){G.muted=!G.muted;const b=document.getElementById('sndBtn');b.style.color=G.muted?'var(--red)':'';b.style.background=G.muted?'var(--red-d)':'';if(G.muted)window.speechSynthesis.cancel();toast(G.muted?'Sound off':'Sound on')}
+
+function toggleVoice(){G.listening?stopVoice():startVoice()}
+function startVoice(){
+if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){toast('Use Chrome for voice');return}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;G.recog=new SR();G.recog.continuous=true;G.recog.interimResults=true;G.recog.lang='en-US';
+G.recog.onstart=()=>{G.listening=true;document.getElementById('micBtn').classList.add('rec');document.getElementById('vBar').classList.add('on')};
+G.recog.onresult=(e)=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else tmp+=e.results[i][0].transcript}const tx=document.getElementById('vTx');if(tmp){tx.textContent=tmp;tx.classList.add('on')}if(fin){tx.textContent=fin;tx.classList.add('on');parseV(fin);setTimeout(()=>tx.classList.remove('on'),3000)}};
+G.recog.onerror=(e)=>{if(e.error==='no-speech')return;if(e.error==='not-allowed'){toast('Mic denied');stopVoice()}};
+G.recog.onend=()=>{if(G.listening)try{G.recog.start()}catch(e){}};
+try{G.recog.start()}catch(e){toast('Mic failed')}
+}
+function stopVoice(){G.listening=false;if(G.recog){G.recog.onend=null;G.recog.stop();G.recog=null}document.getElementById('micBtn').classList.remove('rec');document.getElementById('vBar').classList.remove('on');document.getElementById('vTx').classList.remove('on')}
+
+function parseV(text){
+const low=text.toLowerCase().trim();
+if(low.includes('calculate')||low.includes('submit')||low.includes('done')){calc();return}
+if(low.includes('undo')){undo();return}
+if(low.includes('better')){const chk=document.getElementById('betterChk');chk.checked=!chk.checked;toast('Better: '+(chk.checked?'ON':'OFF'));return}
+G.players.forEach((p,i)=>{
+const pl=p.toLowerCase();if(!low.includes(pl))return;
+if(low.includes(pl+' winner')||low.includes(pl+' wins')||low.includes('winner '+pl)){setW(p);toast(p+' = winner');return}
+if(low.includes(pl+' seen')&&!low.includes('unseen')){document.getElementById('st_'+i).value='seen';toast(p+' Seen');return}
+if(low.includes(pl+' unseen')){document.getElementById('st_'+i).value='unseen';toast(p+' Unseen');return}
+if(low.includes(pl+' dublee')||low.includes(pl+' double')){const d=document.getElementById('d_'+i);if(d){d.checked=true;toast(p+' Dublee')}return}
+if(low.includes(pl+' foul')){document.getElementById('foulSel').value=p;toast(p+' foul');return}
+const pats=[new RegExp(pl+'\\s+(\\d+)','i'),new RegExp('(\\d+)\\s+'+pl,'i')];
+for(const pat of pats){const m=low.match(pat);if(m){document.getElementById('m_'+i).value=parseInt(m[1]);updMaal();toast(p+': '+m[1]+' maal');break}}
+});}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+</script>
+</body>
+</html>
